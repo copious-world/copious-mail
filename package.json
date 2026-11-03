@@ -1,6 +1,6 @@
 {
     "name": "copious-mail",
-    "version": "1.0.0",
+    "version": "0.9.0",
     "description": "This is a mail interface with some backend support for channeling mail via a few possible gateways.",
     "keywords": [
         "email",

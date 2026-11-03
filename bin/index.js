@@ -20,7 +20,7 @@ const http = require('http')
 const WebSocket = require('ws')
 const WebSocketServer = WebSocket.Server;
 
-const RepoBridgeOps = require('../lib/repo_bridge_ops')
+const RepoBridgeOps = require('../lib/mail_repo_bridge_ops')
 const WebSocketActions = require('../lib/websocket_con')
 
 

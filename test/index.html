@@ -3634,8 +3634,39 @@ add_dragging()
 
 
 
+
+
 let resizers = {}
 let current_resizer = false
+
+function window_resize_event(e) {
+    if (!current_resizer) return;
+
+    if ( current_resizer ) {
+        let resizer_stats = resizers[current_resizer]
+        let pnode = resizer_stats.dragged
+        // Calculate new position based on mouse movement and offsetif 
+        if ( pnode ) {
+            const newX = e.clientX;
+            const newY = e.clientY;
+            //
+            let brect = pnode.getBoundingClientRect()
+            let resizer = resizer_stats.drag_control
+            let resize_rect = resizer.getBoundingClientRect()
+            let r_h_delta = resize_rect.width
+            let r_v_detla = resize_rect.height
+            let newW = newX - brect.left + r_h_delta/2
+            let newH = newY - brect.top + r_v_detla/2
+            //
+            if ( newW > 60 ) {
+                pnode.style.width = `${newW}px`;
+            }
+            if ( newH > 60 ) {
+                pnode.style.height = `${newH}px`;
+            }
+        }
+    }
+}
 
 
 function add_resizing() {
@@ -3656,34 +3687,16 @@ function add_resizing() {
             resizers[pnode.id].isDragging = true;
             current_resizer = pnode.id
         }
+
+        sb.onmouseout = (e) => {
+            window_resize_event(e)
+        }
   
     }
 
 
     document.addEventListener('mousemove', (e) => {
-        if (!current_resizer) return;
-
-        if ( current_resizer ) {
-            let resizer_stats = resizers[current_resizer]
-            let pnode = resizer_stats.dragged
-            // Calculate new position based on mouse movement and offsetif 
-            if ( pnode ) {
-                const newX = e.clientX;
-                const newY = e.clientY;
-                //
-                let brect = pnode.getBoundingClientRect()
-                let newW = newX - brect.left
-                let newH = newY - brect.top
-                //
-                if ( newW > 60 ) {
-                    pnode.style.width = `${newW}px`;
-                }
-                if ( newH > 60 ) {
-                    pnode.style.height = `${newH}px`;
-                }
-            }
-        }
-
+        window_resize_event(e)
     });
 
 
@@ -3691,9 +3704,14 @@ function add_resizing() {
         current_resizer = false
     });
 
+    window.addEventListener('mouseup',() => {
+        current_resizer = false
+    })
+
 }
 
-add_resizing()
+add_resizing() 
+
 
 
 
