@@ -3354,6 +3354,53 @@ const FRAME_PAGE_RELATES_TO_PUBLISHER= "frame_page_publications"
 const FRAME_ACTION_FROM_PUBLISHER = "publisher_app_requests_action"
 
 
+// CONSTANTS FOR SPECIAL APPS 
+const FRAME_PAGE_TO_CHAT = "FRAME_PAGE_TO_CHAT"
+const FRAME_RELATES_TO_CHAT = "FRAME_RELATES_TO_CHAT"
+const CHAT_RELATES_TO_FRAME = "CHAT_TO_FRAME_RELATION"
+const HUMAN_PAGE_CHAT_TO_FRAME = "CHAT_TO_FRAME_MESSAGE"
+const FRAME_ACTION_FROM_CHAT = "CHAT_TO_FRAME_ACTION"
+
+const FRAME_TO_CHAT = "FRAME_TO_CHAT"
+const HOSTED_CHAT_TO_FRAME = "HOSTED_CHAT_TO_FRAME"
+
+const HUMAN_PAGE_CHAT_INITIALIZATION = "HUMAN_PAGE_CHAT_INITIALIZATION"
+//
+const INIT_CHAT_RESPONSE = "INIT_CHAT_RESPONSE"
+const FAILED_CHAT_RESPONSE = "FAILED_CHAT_RESPONSE"
+const INVITE_CHAT_RESPONSE = "INVITE_CHAT_RESPONSE"
+const UPDATE_MEMBER_STATE = "UPDATE_MEMBER_STATE"
+
+
+const CHAT_JOIN_OK = "CHAT_JOIN_OK"
+const CHAT_LEAVING = "CHAT_LEAVING"
+const CHAT_PAUSING = "CHAT_PAUSING"
+const CHAT_MESSAGE = "CHAT_MESSAGE"
+const CHAT_UPDATE = "CHAT_UPDATE"
+const CHAT_TRANSACTION = "CHAT_TRANSACTION"
+const UNAUTHORIZED_CHAT_MESSAGE = "UNAUTHORIZED_CHAT_MESSAGE"
+
+const FRAME_PAGE_TO_MAIL = "FRAME_PAGE_TO_MAIL"
+const MAIL_PAGE_TO_FRAME = "MAIL_PAGE_TO_FRAME"
+const FRAME_RELATES_TO_MAIL = "FRAME_RELATES_TO_MAIL"
+const MAIL_RELATES_TO_FRAME = "MAIL_RELATES_TO_FRAME"
+
+const FRAME_PAGE_TO_WALLET = "FRAME_PAGE_TO_WALLET"
+const WALLET_PAGE_TO_FRAME = "WALLET_PAGE_TO_FRAME"
+const FRAME_RELATES_TO_WALLET = "FRAME_RELATES_TO_WALLET"
+const WALLET_RELATES_TO_FRAME = "WALLET_RELATES_TO_FRAME"
+
+const FRAME_PAGE_TO_MARKET = "FRAME_PAGE_TO_MARKET"
+const MARKET_PAGE_TO_FRAME = "MARKET_PAGE_TO_FRAME"
+const FRAME_PAGE_RELATES_TO_MARKET = "FRAME_PAGE_RELATES_TO_MARKET"
+const MARKET_RELATES_TO_FRAME = "MARKET_RELATES_TO_FRAME"
+
+const FRAME_PAGE_TO_SOCIAL = "FRAME_PAGE_TO_SOCIAL"
+const SOCIAL_PAGE_TO_FRAME = "SOCIAL_PAGE_TO_FRAME"
+const FRAME_PAGE_RELATES_TO_SOCIAL = "FRAME_PAGE_RELATES_TO_SOCIAL"
+const SOCIAL_RELATES_TO_FRAME = "SOCIAL_RELATES_TO_FRAME"
+
+
 // APP PAGE
 //
 const HOSTED_APP_TO_FRAME = "hosted_app_to_frame"
@@ -3371,7 +3418,6 @@ const BUILDER_ACTION_TO_FRAME = "builder_page_request_action"
 // HUMAN FRAME WORKER
 const WORKER_TO_FRAME = "worker_to_frame"
 const WORKER_RELATES_TO_FRAME = "worker_request_action"
-
 
 //
 // actions
@@ -3562,7 +3608,7 @@ function install_frame_page_response() {
                 let action = mobj.action
                 let direction = mobj.direction
                 //
-                if ( direction === FRAME_PAGE_TO_PUBLISHER ) {
+                if ( direction === FRAME_PAGE_TO_MAIL ) {
                     if ( category === FRAME_COMPONENT_SAY_ALIVE ) {
                         if ( action === FRAME_COMPONENT_RESPONDING ) {
                             console.log("functioning")
@@ -3608,11 +3654,16 @@ hosted_page_application_handlers = async (category,action,relationship,params) =
 }
 
 
+// const FRAME_PAGE_TO_MAIL = "FRAME_PAGE_TO_MAIL"
+// const MAIL_PAGE_TO_FRAME = "MAIL_PAGE_TO_FRAME"
+// const FRAME_RELATES_TO_MAIL = "FRAME_RELATES_TO_MAIL"
+// const MAIL_RELATES_TO_FRAME = "MAIL_RELATES_TO_FRAME"
+
 function tell_frame_page(message) {
     if ( !g_frame_page ) return(false)
     let msg = Object.assign({},g_message_template)
-    msg.direction = HOSTED_PUBLISHER_TO_FRAME
-    msg.relationship = PUBLISHER_RELATES_TO_FRAME
+    msg.direction = MAIL_PAGE_TO_FRAME
+    msg.relationship = MAIL_RELATES_TO_FRAME
     msg.action = message.action
     msg.category = message.category
     msg.data = message.data
@@ -3718,16 +3769,19 @@ async function send_publication_command(command,object_data_meta,link_meta) {
         return true
     } 
     return false
-    //
 }
 
 
+/**
+ * SEND MAIL TO SERVER
+ */
 async function send_email_operation(command,mail_com_object,link_meta) {
-    //
+    //send_publication_command
     let command_send_request = mail_com_object.authorizer
     let primary_response = await send_publication_command(command,command_send_request,link_meta) 
     //
     if ( primary_response.OK == "true" ) {
+        let data_hash = "" // going to need to hash the mail com object
         let upload_keys = primary_response.elements  // should be produced by publication handling
         let postable = Object.assign(com_obj,{
             "token" : primary_response.token,		// primary action token (key to secondary)
@@ -3745,6 +3799,7 @@ async function send_email_operation(command,mail_com_object,link_meta) {
         }
     }
     //
+    return false
 }
 
 async function app_run_file_op(file_obj,operation) {
@@ -3814,7 +3869,7 @@ async function app_get_file(name) {
 async function app_check_session() {
     if ( g_frame_page ) {
         let message = {
-            "category": FRAME_ACTION_FROM_PUBLISHER,
+            "category": FRAME_ACTION_FROM_MAIL,
             "action" : FRAME_CHECK_SESSION,
             "data" : false
         }
@@ -4872,7 +4927,7 @@ post_submit
         let rpc_result = await send_email_operation("get",mail_com_object,g_proxy.link_map.get_entry)
         // let port = web_page_port
         // let url = `http://localhost:${port}/json/email`
-        // let rpc_result = await postData(url, data)
+        // let rpc_result = await ctxt_postData(url, data)
 
         if ( rpc_result && (rpc_result.error === undefined) ) {
             console.log(rpc_result)
@@ -4886,13 +4941,13 @@ post_submit
 
 
     async function load_a_bunch_of_contacts() {
-        let data = new MailJsonRpc('contacts',"get-contacts")
-
+        //
+        let mail_com_object = new MailJsonRpc('contacts',"get-contacts")
         let rpc_result = await send_email_operation("get",mail_com_object,g_proxy.link_map.get_entry)
 
         // let port = web_page_port
         // let url = `http://localhost:${port}/json/email`
-        // let rpc_result = await postData(url, data)
+        // let rpc_result = await ctxt_postData(url, data)
 
         if ( rpc_result && (rpc_result.error === undefined) ) {
             console.log(rpc_result)
@@ -4925,13 +4980,12 @@ post_submit
      */
     async function add_emails_to_server(to,object_list) {
         // server communication
-        let data = new MailJsonRpc(to,"store-mail",object_list)
-        //
+        let mail_com_object = new MailJsonRpc(to,"store-mail",object_list)
         let rpc_result = await send_email_operation("store",mail_com_object,g_proxy.link_map.new_entry)
 
         // let port = web_page_port
         // let url = `http://localhost:${port}/json/email`
-        // let rpc_result = await postData(url, data)
+        // let rpc_result = await ctxt_postData(url, data)
 
         if ( rpc_result && (rpc_result.error === undefined) ) {
             console.log(rpc_result)
@@ -4944,12 +4998,12 @@ post_submit
      */
     async function delete_emails_from_server(from,id_list) {
         // server communication
-        let data = new MailJsonRpc(from,"remove-mail",id_list)
+        let mail_com_object = new MailJsonRpc(from,"remove-mail",id_list)
         let rpc_result = await send_email_operation("delete",mail_com_object,g_proxy.link_map.delete_entry)
         //
         // let port = web_page_port
         // let url = `http://localhost:${port}/json/email`
-        // let rpc_result = await postData(url, data)
+        // let rpc_result = await ctxt_postData(url, data)
         //
         if ( rpc_result && (rpc_result.error === undefined) ) {
             console.log(rpc_result)
@@ -4963,12 +5017,12 @@ post_submit
      */
     async function send_emails(object_list) {
         // server communication
-        let data = new MailJsonRpc("sent","send-mail",object_list)
+        let mail_com_object = new MailJsonRpc("sent","send-mail",object_list)
         let rpc_result = await send_email_operation("send",mail_com_object,g_proxy.link_map.publish_entry)
 
         // let port = web_page_port
         // let url = `http://localhost:${port}/json/email`
-        // let rpc_result = await postData(url, data)
+        // let rpc_result = await ctxt_postData(url, data)
 
         if ( rpc_result && (rpc_result.error === undefined) ) {
             return true
@@ -4981,12 +5035,12 @@ post_submit
      */
     async function save_mail(email_obj) {
         // server communicate
-        let data = new MailJsonRpc("drafts","store-draft",email_obj)
+        let mail_com_object = new MailJsonRpc("drafts","store-draft",email_obj)
         let rpc_result = await send_email_operation("store",mail_com_object,g_proxy.link_map.new_entry)
 
         // let port = web_page_port
         // let url = `http://localhost:${port}/json/email`
-        // let rpc_result = await postData(url, data)
+        // let rpc_result = await ctxt_postData(url, data)
         if ( rpc_result && (rpc_result.error === undefined) ) {
             return true
         }
@@ -4999,12 +5053,12 @@ post_submit
      */
     async function remove_contact_from_server(a_contact) {
         // server communication
-        let data = new MailJsonRpc("contacts","remove-contact",a_contact)
+        let mail_com_object = new MailJsonRpc("contacts","remove-contact",a_contact)
         let rpc_result = await send_email_operation("get",mail_com_object,g_proxy.link_map.delete_entry)
 
         // let port = web_page_port
         // let url = `http://localhost:${port}/json/email`
-        // let rpc_result = await postData(url, data)
+        // let rpc_result = await ctxt_postData(url, data)
         if ( rpc_result && (rpc_result.error === undefined) ) {
             return true
         }
@@ -5015,12 +5069,12 @@ post_submit
      */
     async function save_contact(edited_contact) {
         // server communication
-        let data = new MailJsonRpc("contacts","store-contact",edited_contact)
+        let mail_com_object = new MailJsonRpc("contacts","store-contact",edited_contact)
         let rpc_result = await send_email_operation("store",mail_com_object,g_proxy.link_map.new_entry)
 
         // let port = web_page_port
         // let url = `http://localhost:${port}/json/email`
-        // let rpc_result = await postData(url, data)
+        // let rpc_result = await ctxt_postData(url, data)
         //
         if ( rpc_result && (rpc_result.error === undefined) ) {
             return true
@@ -5029,6 +5083,38 @@ post_submit
     }
 
 
+
+</script>
+<script>
+
+// vanilla version
+async function ctxt_postData(url = '', data = {}, creds = 'omit', do_stringify = true, ctype) {
+    return await postData(url, data, creds, do_stringify, ctype)
+}
+
+async function ctxt_post_submit(fields) {
+    return await post_submit(fields)
+}
+
+async function ctxt_make_host_request(endpoint,data) {
+    return await make_host_request(endpoint,data)
+}
+
+async function ctxt_postDataWithRefer(url = '', data = {}, creds = 'omit', do_stringify = true, ctype) {
+    return postDataWithRefer(url, data, creds, do_stringify, ctype)
+}
+
+async function ctxt_fetchTextFile(endpoint,port) {
+    return await fetchTextFile(endpoint,port)
+}
+
+async function ctxt_fetchEndPoint(endpoint,port) {
+    return fetchEndPoint(endpoint,port)
+}
+
+async function ctxt_fetchUrl(endpoint) {
+    return fetchUrl(endpoint)
+}
 
 </script>
 <script>
