@@ -142,3 +142,11 @@ https://github.com/nextapps-de/mikado
 
 
 npx mikado-compile ./tpl/
+
+
+## DON'T FORGET
+
+* `send_email_operation`
+
+
+

@@ -739,10 +739,56 @@
     }
 
 </style>
+<script>
+
+    let session_activity = {
+        "in-session" : "active",
+        "pause-sesssion" : "paused",
+        "no-session" : "closed",
+    }
+
+    // first javascript this page
+    let g_public_id = {
+        "id" : "unknown", 
+        "screen_name" : "unknown",
+        "name_as_uri" : "unknown",
+        "url" : "unknown",
+        "icon_url" : "unknown",
+        "email" : "unknown",
+        "activity" : "away"
+    }
+    //
+    const g_prefered_id_this_app = "name_as_uri"
+    //
+    function human_page_public_identity(field_to_use) {
+        if ( typeof window.human_page_owner === "boolean" ) {
+            window.human_page_owner = "check"
+            window.human_page_owner = human_page_public_identity(g_prefered_id_this_app)
+        }
+        let id_str = g_public_id[field_to_use]
+        if ( id_str === undefined ) {
+            id_str = g_public_id[g_prefered_id_this_app]
+        }
+        return id_str
+    }
+
+    // "params" : {
+    //     "ccwid" : g_current_pub_identity ? g_current_pub_identity.ccwid : false,
+    //     "chat_session_parameters" : { id, screen_name, name_as_uri, url, icon_url, email }
+    // } 
+    function set_global_id_vars(id_obj) {
+        g_public_id = structuredClone(id_obj)
+        g_public_id.activity = session_activity[g_public_id.activity]
+    }
+    //
+
+    window.human_page_owner = false   // say ....
+
+</script>
 
 <script type="module">
 
-    import Mikado from "./static/mikado.bundle.module.min.js";
+    import Mikado from "./mikado.bundle.module.min.js";
 
     //
     // import tweet_template from "./tpl/partial/user.js";
@@ -3350,6 +3396,7 @@ const FRAME_ACTION_TO_APP = "frame_page_request_action"
 const FRAME_REQUEST_SESSION = "frame_page_request_session"
 const FRAME_ACTION_FROM_APP = "hosted_app_requests_action"
 const FRAME_PAGE_TO_PUBLISHER = "frame_page_to_publisher"
+const FRAME_TO_PUBLISHER = "FRAME_TO_PUBLISHER"
 const FRAME_PAGE_RELATES_TO_PUBLISHER= "frame_page_publications"
 const FRAME_ACTION_FROM_PUBLISHER = "publisher_app_requests_action"
 
@@ -3364,13 +3411,12 @@ const FRAME_ACTION_FROM_CHAT = "CHAT_TO_FRAME_ACTION"
 const FRAME_TO_CHAT = "FRAME_TO_CHAT"
 const HOSTED_CHAT_TO_FRAME = "HOSTED_CHAT_TO_FRAME"
 
-const HUMAN_PAGE_CHAT_INITIALIZATION = "HUMAN_PAGE_CHAT_INITIALIZATION"
+const HUMAN_PAGE_USAGE_INITIALIZATION = "HUMAN_PAGE_USAGE_INITIALIZATION"
 //
 const INIT_CHAT_RESPONSE = "INIT_CHAT_RESPONSE"
 const FAILED_CHAT_RESPONSE = "FAILED_CHAT_RESPONSE"
 const INVITE_CHAT_RESPONSE = "INVITE_CHAT_RESPONSE"
 const UPDATE_MEMBER_STATE = "UPDATE_MEMBER_STATE"
-
 
 const CHAT_JOIN_OK = "CHAT_JOIN_OK"
 const CHAT_LEAVING = "CHAT_LEAVING"
@@ -3384,21 +3430,36 @@ const FRAME_PAGE_TO_MAIL = "FRAME_PAGE_TO_MAIL"
 const MAIL_PAGE_TO_FRAME = "MAIL_PAGE_TO_FRAME"
 const FRAME_RELATES_TO_MAIL = "FRAME_RELATES_TO_MAIL"
 const MAIL_RELATES_TO_FRAME = "MAIL_RELATES_TO_FRAME"
+const FRAME_ACTION_FROM_MAIL = "FRAME_ACTION_FROM_MAIL"
+const FRAME_TO_MAIL = "FRAME_TO_MAIL"        // category
 
 const FRAME_PAGE_TO_WALLET = "FRAME_PAGE_TO_WALLET"
 const WALLET_PAGE_TO_FRAME = "WALLET_PAGE_TO_FRAME"
 const FRAME_RELATES_TO_WALLET = "FRAME_RELATES_TO_WALLET"
 const WALLET_RELATES_TO_FRAME = "WALLET_RELATES_TO_FRAME"
+const FRAME_ACTION_FROM_WALLET = "FRAME_ACTION_FROM_WALLET"
+const FRAME_TO_WALLET = "FRAME_TO_WALLET"       // category
 
 const FRAME_PAGE_TO_MARKET = "FRAME_PAGE_TO_MARKET"
 const MARKET_PAGE_TO_FRAME = "MARKET_PAGE_TO_FRAME"
 const FRAME_PAGE_RELATES_TO_MARKET = "FRAME_PAGE_RELATES_TO_MARKET"
 const MARKET_RELATES_TO_FRAME = "MARKET_RELATES_TO_FRAME"
+const FRAME_ACTION_FROM_MARKET = "FRAME_ACTION_FROM_MARKET"
+const FRAME_TO_MARKET = "FRAME_TO_MARKET"       // category
 
 const FRAME_PAGE_TO_SOCIAL = "FRAME_PAGE_TO_SOCIAL"
 const SOCIAL_PAGE_TO_FRAME = "SOCIAL_PAGE_TO_FRAME"
 const FRAME_PAGE_RELATES_TO_SOCIAL = "FRAME_PAGE_RELATES_TO_SOCIAL"
 const SOCIAL_RELATES_TO_FRAME = "SOCIAL_RELATES_TO_FRAME"
+const FRAME_ACTION_FROM_SOCIAL = "FRAME_ACTION_FROM_SOCIAL"
+const FRAME_TO_SOCIAL = "FRAME_TO_SOCIAL"       // category
+
+const FRAME_PAGE_TO_APPSLINKS = "FRAME_PAGE_TO_APPSLINKS"
+const APPSLINKS_PAGE_TO_FRAME = "APPSLINKS_PAGE_TO_FRAME"
+const FRAME_PAGE_RELATES_TO_APPSLINKS = "FRAME_PAGE_RELATES_TO_APPSLINKS"
+const APPSLINKS_RELATES_TO_FRAME = "APPSLINKS_RELATES_TO_FRAME"
+const FRAME_ACTION_FROM_APPSLINKS = "FRAME_ACTION_FROM_APPSLINKS"
+const FRAME_TO_APPSLINKS = "FRAME_TO_APPSLINKS"       // category
 
 
 // APP PAGE
@@ -3449,6 +3510,7 @@ const FRAME_ACTION_ATTACH = "manager-asset-attach"
 
 const HOST_APP_PERSONALIZATION = "personalization"
 const HOST_APP_WANTS_SESSION = "session-to-app"
+const APP_WANTS_PERSONALIZATION = "app-wants-personalization"
 
 
 // categories
@@ -3483,6 +3545,7 @@ let g_user_current_session = false
 let g_current_user_id = false
 let g_current_user_name = false
 let g_current_pub_identity = false
+let g_current_personalization = false
 
 
 const g_message_template =  {
@@ -3495,6 +3558,319 @@ const g_message_template =  {
 
 /// END OF CONSTANTS  (ALPHA)
 
+
+// -----------------------------------------------------------------------------------------
+</script>
+<script>
+
+// ---->>>
+// MODULE: GLOBAL CRYPTO (windowized)
+
+//$>>	setup_window_crypto
+function setup_window_crypto() {
+  if ( window.g_crypto === undefined ) {
+    window.g_crypto = window.crypto ? window.crypto.subtle : null
+    if ( g_crypto === null  ) {
+      alert("No cryptography support in this browser. To claim ownership of assets, please use another browser.")
+    }
+  }
+}
+
+//$EXPORTABLE::
+/*
+setup_window_crypto
+*/
+
+// MODULE: BASE STRING (windowized)
+
+
+let base_string = window
+
+//$>>	gen_nonce
+function gen_nonce() {
+	return btoa(window.crypto.getRandomValues(new Uint8Array(16)))
+}
+
+
+//$>>	hex_fromArrayOfBytes
+//>--
+function hex_fromArrayOfBytes(arrayOfBytes) {
+    const hexstr = arrayOfBytes.map(b => b.toString(16).padStart(2, '0')).join('');
+    return(hexstr)
+}
+//--<
+
+//$>>	hex_fromTypedArray
+//                                                  <<depends>> hex_fromArrayOfBytes
+//>--
+function hex_fromTypedArray(byteArray){
+    let arrayOfBytes = Array.from(byteArray)
+    return(hex_fromArrayOfBytes(arrayOfBytes))
+}
+//--<
+
+//$>>	hex_fromByteArray
+//                                                  <<depends>> hex_fromTypedArray,ArrayOfBytes_toByteArray
+//>--
+function hex_fromByteArray(byteArray){
+    return hex_fromTypedArray(ArrayOfBytes_toByteArray(byteArray))
+}
+//--<
+
+//$>>	hex_toArrayOfBytes
+//>--
+function hex_toArrayOfBytes(hexString) {
+    let result = [];
+    for ( let i = 0; i < hexString.length; i += 2 ) {
+      result.push(parseInt(hexString.substr(i, 2), 16));
+    }
+    return result;
+}
+//--<
+
+
+//$>>	ArrayOfBytes_toByteArray
+//>--
+function ArrayOfBytes_toByteArray(arrayOfBytes) {
+    let byteArray = new Uint8Array(arrayOfBytes)
+    return(byteArray)
+}
+//--<
+
+
+
+//$>>	hex_toByteArray
+//                                                  <<depends>> hex_toArrayOfBytes
+//>--
+function hex_toByteArray(hexstr) {
+    let aob = hex_toArrayOfBytes(hexstr)
+    return ArrayOfBytes_toByteArray(aob)
+}
+//--<
+
+//$>>	bufferToArrayBufferCycle
+//>--
+function bufferToArrayBufferCycle(buffer) {
+  var ab = new ArrayBuffer(buffer.length);
+  var view = new Uint8Array(ab);
+  for (var i = 0; i < buffer.length; ++i) {
+      view[i] = buffer[i];
+  }
+  return ab;
+}
+//--<
+
+//$>>	string_from_buffer
+//>--
+function string_from_buffer(bytes) {
+	let s = ""
+	let n = bytes.length
+	for ( let i = 0; i < n; i++ ) {
+		let c_code = bytes[i]
+		s += String.fromCharCode(c_code)
+	}
+	return s
+}
+//--<
+
+
+//$>>	buffer_from_cvs_array
+//>--
+function buffer_from_cvs_array(number_els) {
+	let els = number_els.split(',').map(el => parseInt(el))
+	let buf = new Uint8Array(els)
+	return buf
+}
+//--<
+
+//$>>	buffer_from_b64_csv
+//                                                  <<depends>> buffer_from_cvs_array
+//>--
+function buffer_from_b64_csv(b64_number_els) {
+	let numbers = atob(b64_number_els)
+	return buffer_from_cvs_array(numbers)
+}
+//--<
+
+//$EXPORTABLE::
+/*
+gen_nonce
+hex_fromArrayOfBytes
+hex_fromTypedArray
+hex_fromByteArray
+hex_toArrayOfBytes
+ArrayOfBytes_toByteArray
+hex_toByteArray
+bufferToArrayBufferCycle
+string_from_buffer
+buffer_from_cvs_array
+buffer_from_b64_csv
+*/
+
+
+
+
+
+// MODULE: base64 (windowized)
+
+//$>>	base64ToBytes
+function base64ToBytes(str,url_no) {
+	let apha = url_no ? "base64" : "base64url"
+	// Use the native Uint8Array.fromBase64() method with 'base64url' alphabet
+	const utf8Bytes = Uint8Array.fromBase64(str, {
+		alphabet: apha
+	});
+
+	return utf8Bytes
+}
+
+//$>>	bytesToBase64
+function bytesToBase64(bytes,url_no) {
+    let t_bytes = new Uint8Array(bytes);
+    if ( url_no ) {
+        let base64str = t_bytes.toBase64();
+        return base64str
+    } else {
+        let base64str = t_bytes.toBase64({
+            alphabet: 'base64url', 
+            omitPadding: false 
+        });
+        return base64str
+    }
+}
+
+
+//$>>	base64encode
+function base64encode(str, encoder = new TextEncoder()) {
+	return bytesToBase64(encoder.encode(str));
+}
+
+//$>>	base64decode
+function base64decode(str, decoder = new TextDecoder()) {
+	return decoder.decode(base64ToBytes(str));
+}
+
+//
+const BASE64_MARKER = ';base64,';
+//
+/**
+ * converts the BLOB stored in a base64 URI string to an array of charcode bytes
+ * @param {string} dataURI 
+ * @returns {Array}
+ */
+function convertDataURIToBinary(dataURI) {
+  var base64Index = dataURI.indexOf(BASE64_MARKER) + BASE64_MARKER.length;
+  var base64 = dataURI.substring(base64Index);
+  var raw = window.atob(base64);
+  var rawLength = raw.length;
+  var array = new Uint8Array(new ArrayBuffer(rawLength));
+
+  for(i = 0; i < rawLength; i++) {
+    array[i] = raw.charCodeAt(i);
+  }
+  return array;
+}
+
+
+/**
+ * The blob is a JavaScript's blob represetation.
+ * 
+ * @param {object} blob 
+ * @returns {Promise} -- resolve to a base64 URI
+ */
+function blobToBase64(blob) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.readAsDataURL(blob);
+    reader.onloadend = () => {
+      resolve(reader.result);
+    };
+  });
+}
+
+
+
+//$$EXPORTABLE::
+/*
+//
+bytesToBase64
+base64ToBytes
+base64encode
+base64decode
+convertDataURIToBinary
+blobToBase64
+*/
+
+// ---->>>
+// MODULE: CRYPTO HASH (windowized)
+
+// >> import
+//modularize>> import * as base64 from "../modules/base64.js";
+//<<
+let base64 = window
+
+//$>>	do_hash_buffer
+async function do_hash_buffer(text) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(text);
+    const hash = await g_crypto.digest('SHA-256', data);
+    return hash
+}
+
+//$>>	do_hash
+async function do_hash(text) {
+    let buffer = await do_hash_buffer(text)
+    const hashArray = Array.from(new Uint8Array(buffer));
+    return base64.bytesToBase64(hashArray)
+}
+
+//$>>	from_hash
+function from_hash(base64text) {
+    let bytes = base64.base64ToBytes(base64text)
+    return bytes
+}
+
+//$>>	to_base64
+function to_base64(text) {
+    return base64.base64encode(text)
+}
+
+//$>>	from_base64
+function from_base64(base64text) {
+    let bytesAsText = base64.base64decode(base64text)
+    return bytesAsText
+}
+
+//$>>	from_base64_to_uint8array
+function from_base64_to_uint8array(base64text) {
+    while ( base64text.length %4 ) base64text += '='
+    return base64.base64ToBytes(base64text)
+}
+
+//$>>	to_base64_from_uint8array
+function to_base64_from_uint8array(a_uint8Array) {
+    let b = base64.bytesToBase64(a_uint8Array)
+    b = b.replace(/\=/g,'')
+    return b
+}
+
+//$EXPORTABLE::
+/*
+do_hash_buffer
+do_hash
+from_hash
+to_base64
+from_base64
+from_base64_to_uint8array
+to_base64_from_uint8array
+*/
+
+
+
+</script>
+<script>
+
+// -----------------------------------------------------------------------------------------
 
 
 // HOSTED APP PAGE COM
@@ -3535,6 +3911,10 @@ let g_responder_tables = {
     "session-check" : {
         "resolver" : false,
         "rejector" : false
+    },
+    "personalization-fetch" : {
+        "resolver" : false,
+        "rejector" : false
     }
 }
 
@@ -3564,22 +3944,45 @@ function promise_handling(source_name) {
 
 
 let g_app_path = "publisher"
-let g_uploader_path = "uploaders"
+let g_uploader_path = "mail"
 
 // g_app_path important to nginx configuration
 
 function get_transition_endpoint(endpoint) {
-    let url = `${location.protocol}//${location.host}:${web_page_port}/${g_app_path}/transition/${endpoint}`
+    let human_url = human_page_public_identity("url")   // say ....
+    // let proto_end = human_url.indexOf('//')
+    // if ( proto_end > 0 ) {
+    //     human_url = human_url.substring(proto_end + 2)
+    // }
+    if ( human_url[human_url.length-1] === '/' ) {
+        human_url = human_url.substring(0,human_url.lastIndexOf('/'))
+    }
+    // ${location.protocol}//
+    let url = `${human_url}/${g_uploader_path}/transition/${endpoint}`
     return url
 }
 
 function get_secondary_transition_endpoint(endpoint) {
-    let url = `${location.protocol}//${location.host}:${web_page_port}/${g_app_path}/secondary/transition`
+    let human_url = human_page_public_identity("url")   // say ....
+    let proto_end = human_url.indexOf('//')
+    if ( proto_end > 0 ) {
+        human_url = human_url.substring(proto_end + 2)
+    }
+    if ( human_url[human_url.length-1] === '/' ) {
+        human_url = human_url.substring(0,human_url.lastIndexOf('/'))
+    }    let url = `${location.protocol}//${human_url}/${g_uploader_path}/transition/${endpoint}`
     return url
 }
 
 function get_secondary_transition_uploader_endpoint(endpoint) {
-    let url = `${location.protocol}//${location.host}:${web_page_port}/${g_uploader_path}/secondary/transition`
+    let human_url = human_page_public_identity("url")   // say ....
+    let proto_end = human_url.indexOf('//')
+    if ( proto_end > 0 ) {
+        human_url = human_url.substring(proto_end + 2)
+    }
+    if ( human_url[human_url.length-1] === '/' ) {
+        human_url = human_url.substring(0,human_url.lastIndexOf('/'))
+    }    let url = `${location.protocol}//${human_url}/${g_uploader_path}/transition/${endpoint}`
     return url
 }
 
@@ -3597,7 +4000,7 @@ function responding_alive() {
 
 
 function install_frame_page_response() {
-    window.addEventListener("message", (event) => {
+    window.addEventListener("message", async (event) => {
         let page_source = event.origin
         if ( page_source !== '*' ) {
             // let opener = event.source --- the site page is assumed to be the top level of the interactions
@@ -3609,13 +4012,33 @@ function install_frame_page_response() {
                 let direction = mobj.direction
                 //
                 if ( direction === FRAME_PAGE_TO_MAIL ) {
-                    if ( category === FRAME_COMPONENT_SAY_ALIVE ) {
-                        if ( action === FRAME_COMPONENT_RESPONDING ) {
-                            console.log("functioning")
+                    switch ( category ) {
+                        case FRAME_COMPONENT_SAY_ALIVE: {
+                            if ( action === FRAME_COMPONENT_RESPONDING ) {
+                                continue_after_handshake()
+                            }
+                            break;
                         }
-                    } else {
-                        let params = mobj.data
-                        hosted_page_application_handlers(category,action,relationship,params)
+                        // note: the following two cases can be called unsolicited
+                        // this is not operable in this page; see instead FRAME_TO_APP_PUBLIC_COMPONENT
+                        case FRAME_TO_HOSTED_APP_SESSIONS : {          /// a hosted page that does not start a session.
+                            if ( typeof injest_session === "function" ) {
+                                await injest_session(action,params)
+                            }
+                            break;
+                        }
+                        // this is bipassed in favor of FRAME_TO_APP_PUBLIC_COMPONENT
+                        // whihc allows injest_personalization post_handshake_application_setup <- continue_after_handshake
+                        case HOST_APP_PERSONALIZATION: {
+                            if ( action === FRAME_HAS_PERSONALIZATION ) {
+                                injest_personalization(params)
+                            }
+                            break;
+                        }
+                        default: {
+                            let params = mobj.data
+                            hosted_page_application_handlers(category,action,relationship,params)
+                        }
                     }
                 }
             } catch (e) {
@@ -3625,26 +4048,66 @@ function install_frame_page_response() {
 }
 
 
-let injest_personalization = false
+
+
+// ----------------------------- personalization ----
+
 let injest_session = false
 let application_specific_handlers = (category,action,relationship,params) => {}
+let app_visualize_personalization = (pers) => {}
+let undetermined_personalization = () => {}
+let app_initiate_session_linked_app = (pub_id) => {}
 
-let personalization = (post_params) => {}
+let injest_personalization = (params) => {
+    g_current_pub_identity = params.puplic_info ? params.puplic_info : false
+    g_current_personalization = params.personalization ? params.personalization : false
+    if ( g_current_personalization && g_current_pub_identity ) {
+        app_visualize_personalization(g_current_pub_identity,g_current_personalization)
+        app_initiate_session_linked_app(g_current_pub_identity) // as in session-linked
+    } else {
+        undetermined_personalization()
+    }
+}
+
+
+// startup handshake
+
+function asserting_alive() {
+    let message = {
+        "category": FRAME_COMPONENT_SAY_ALIVE,
+        "action" : FRAME_COMPONENT_RESPOND,
+        "data" : false
+    }
+    tell_frame_page(message)
+}
+
+
+const STARTUP_TRIAL_INTERVAL = 50
+let g_startup_interval_id = null
+async function session_startup_process() {
+    g_startup_interval_id = setInterval(asserting_alive,STARTUP_TRIAL_INTERVAL)
+}
+
+
+async function continue_after_handshake() {
+    if ( g_startup_interval_id !== null ) {
+        clearInterval(g_startup_interval_id)
+    }
+    await post_handshake_application_setup()
+}
+
+
 
 
 hosted_page_application_handlers = async (category,action,relationship,params) => {
     switch ( category ) {
-        case HOST_APP_PERSONALIZATION : {
-            if ( typeof injest_personalization === "function" ) {
-                await injest_personalization(action,params)
+        case FRAME_TO_MAIL : {
+            switch( action ) {
+                case HUMAN_PAGE_USAGE_INITIALIZATION : {
+                    set_global_id_vars(params?.session_parameters)
+                }
             }
-            break;
-        }
-        case FRAME_TO_HOSTED_APP_SESSIONS : {          /// a hosted page that does not start a session.
-            if ( typeof injest_session === "function" ) {
-                await injest_session(action,params)
-            }
-            break;
+            break
         }
         default: {                  /// any other actions ... could be a login page that fetches a session
             await application_specific_handlers(category,action,relationship,params)
@@ -3681,45 +4144,71 @@ application_specific_handlers = async (category,action,relationship,params) => {
         if ( category === FRAME_TO_APP_PUBLIC_COMPONENT ) {
             switch ( action ) {
                 case FRAME_POSTED_PRIMARY: {
-                    let response = params.response
-                    if ( response ) {
-                        g_responder_tables["post-response"].resolver(response)
-                    } else {
-                        g_responder_tables["post-response"].rejector()
+                    if ( g_responder_tables["post-response"].resolver !== false ) {
+                        let response = params.response
+                        if ( response ) {
+                            g_responder_tables["post-response"].resolver(response)
+                        } else {
+                            g_responder_tables["post-response"].rejector()
+                        }
                     }
                     break
                 }
                 case FRAME_LIST_DATA: {
-                    if ( params && params.file_names ) {
-                        g_responder_tables["data-requests"].resolver(params.file_names)
-                    } else {
-                        g_responder_tables["data-requests"].rejector()
+                    if ( g_responder_tables["data-requests"].resolver !== false ) {
+                        if ( params && params.file_names ) {
+                            g_responder_tables["data-requests"].resolver(params.file_names)
+                        } else {
+                            g_responder_tables["data-requests"].rejector()
+                        }
                     }
                     break
                 }
                 case FRAME_RAN_PUB_OP: {
-                    if ( params.op ) {
-                        g_responder_tables["data-requests"].resolver(params.op)
-                    } else {
-                        g_responder_tables["data-requests"].rejector()
+                    if ( g_responder_tables["data-requests"].resolver !== false ) {
+                        if ( params.op ) {
+                            g_responder_tables["data-requests"].resolver(params.op)
+                        } else {
+                            g_responder_tables["data-requests"].rejector()
+                        }
                     }
                     break
                 }
                 case FRAME_RETURNS_DATA: {
-                    if ( params ) {
-                        g_responder_tables["data-requests"].resolver(params)
-                    } else {
-                        g_responder_tables["data-requests"].rejector()
+                    if ( g_responder_tables["data-requests"].resolver !== false ) {
+                        if ( params ) {
+                            g_responder_tables["data-requests"].resolver(params)
+                        } else {
+                            g_responder_tables["data-requests"].rejector()
+                        }
                     }
                     break
                 }
                 case FRAME_RETURNS_SESSION_CHECK: {
-                    if ( params.active ) {
-                        g_responder_tables["session-check"].resolver(true)
+                    if ( g_responder_tables["session-check"].resolver !== false ) {
+                        if ( params.active ) {
+                            g_responder_tables["session-check"].resolver(true)
+                        } else {
+                            g_responder_tables["session-check"].resolver(false)
+                        }
                     } else {
-                        g_responder_tables["session-check"].resolver(false)
+                        // interface activity sends this info when it has not been asked for.
+                        // so, continue with the process
+                        post_handshake_application_setup()  // results in FRAME_RETURNS_SESSION_CHECK send while the promise is active
                     }
                     break;
+                }
+                case FRAME_HAS_PERSONALIZATION: {
+                    if ( g_responder_tables["personalization-fetch"].resolver !== false ) {
+                        if ( params ) {
+                            g_responder_tables["personalization-fetch"].resolver(params)
+                        } else {
+                            g_responder_tables["personalization-fetch"].rejector()
+                        }
+                    } else {
+                        // unsolicited will, check session again and then process FRAME_HAS_PERSONALIZATION a second time
+                        post_handshake_application_setup()  // results in FRAME_RETURNS_SESSION_CHECK send while the promise is active
+                    }
                 }
             }
         }
@@ -3728,8 +4217,10 @@ application_specific_handlers = async (category,action,relationship,params) => {
     }
 }
 
+// -----------------------------------------------------------------------------------------
 
 
+// -----------------------------------------------------------------------------------------
 
 /**
  * 
@@ -3743,7 +4234,7 @@ postable = {
 
 
 async function send_publication_command(command,object_data_meta,link_meta) {
-    let data_hash = do_hash(object_data_meta)
+    let data_hash = await do_hash(object_data_meta)
     //
     let postable = Object.assign(object_data_meta,{
         "topic" : `command-${command}`,
@@ -3757,6 +4248,7 @@ async function send_publication_command(command,object_data_meta,link_meta) {
         "category": FRAME_ACTION_FROM_PUBLISHER,
         "action" : HOST_UP_REQ_UPLOAD,
         "data" : {
+            "session_type" : "verifier",
             "link" : get_transition_endpoint(link_meta.link),
             "hash" : data_hash,
             "postable" : postable
@@ -3776,12 +4268,14 @@ async function send_publication_command(command,object_data_meta,link_meta) {
  * SEND MAIL TO SERVER
  */
 async function send_email_operation(command,mail_com_object,link_meta) {
-    //send_publication_command
+    // send_publication_command -- this first step gets authorization 
     let command_send_request = mail_com_object.authorizer
     let primary_response = await send_publication_command(command,command_send_request,link_meta) 
     //
     if ( primary_response.OK == "true" ) {
-        let data_hash = "" // going to need to hash the mail com object
+        // having gotten through, means there is a secondary operation mapped by a token on the server.
+        //
+        let data_hash = await do_hash(JSON.stringify(mail_com_object)) // going to need to hash the mail com object
         let upload_keys = primary_response.elements  // should be produced by publication handling
         let postable = Object.assign(com_obj,{
             "token" : primary_response.token,		// primary action token (key to secondary)
@@ -3792,6 +4286,7 @@ async function send_email_operation(command,mail_com_object,link_meta) {
         //
         let link = get_secondary_transition_uploader_endpoint(link_meta.secondary_link)
         //
+        // send the email operation directly to the server with verification information
         let response = await postData(link,postable)
         // status by type and use
         if ( response.OK ) {
@@ -3802,6 +4297,10 @@ async function send_email_operation(command,mail_com_object,link_meta) {
     return false
 }
 
+/*
+* file operation 
+* so far not called in this page.
+*/
 async function app_run_file_op(file_obj,operation) {
     let message = {
         "category": FRAME_ACTION_FROM_PUBLISHER,
@@ -3845,6 +4344,7 @@ async function get_all_user_files() {
     return []
 }
 
+
 async function app_get_file(name) {
     let message = {
         "category": FRAME_ACTION_FROM_PUBLISHER,
@@ -3869,7 +4369,7 @@ async function app_get_file(name) {
 async function app_check_session() {
     if ( g_frame_page ) {
         let message = {
-            "category": FRAME_ACTION_FROM_MAIL,
+            "category": FRAME_CHECK_SESSION,
             "action" : FRAME_CHECK_SESSION,
             "data" : false
         }
@@ -3896,17 +4396,40 @@ function session_acquired() {
 }
 
 
-
-
-
 function set_global_user_id(ccwid) {
 }
 
+async function frame_request_session() {
+    g_in_real_session = await app_check_session()
+    return g_in_real_session
+}
+
+/**
+ */
+async function frame_request_public_info() {
+    if ( g_frame_page ) {
+        let message = {
+            "category": HOST_APP_PERSONALIZATION,
+            "action" : APP_WANTS_PERSONALIZATION,
+            "data" : false
+        }
+        //
+        tell_frame_page(message)  // ask for the primary transition to be handled by the human frame...
+        //
+        try {
+            let personalization_data = await promise_handling("personalization-fetch")
+            return personalization_data
+        } catch (e) {
+        }
+    }
+    return false
+
+}
+
+
+
 // /////////////////////////////////////////////////////
 
-
-setup_window_crypto()
-install_frame_page_response()
 
 
 
@@ -3965,49 +4488,65 @@ class CTProxy {
 
     set_links(link_conf) {
 
+        if ( link_conf === undefined ) return
+
         this.link_map = link_conf
 
-        this.new_entry_link = {
-            "link" : some_def(link_conf.new_entry.link),
-            "secondary_link" : some_def(link_conf.new_entry.secondary_link)
+        if ( link_conf.new_entry ) {
+            this.new_entry_link = {
+                "link" : some_def(link_conf.new_entry.link),
+                "secondary_link" : some_def(link_conf.new_entry.secondary_link)
+            }
+            this.link_map.new_entry = this.new_entry_link
         }
-        this.link_map.new_entry = this.new_entry_link
         //
-        this.get_entry_link = {
-            "link" : some_def(link_conf.get_entry.link),
-            "secondary_link" : some_def(link_conf.get_entry.secondary_link),
+        if ( link_conf.get_entry ) {
+            this.get_entry_link = {
+                "link" : some_def(link_conf.get_entry.link),
+                "secondary_link" : some_def(link_conf.get_entry.secondary_link),
+            }
+            this.link_map.get_entry = this.get_entry_link
         }
-        this.link_map.get_entry = this.get_entry_link
         //
-        this.update_entry_link = {
-            "link" : some_def(link_conf.update_entry.link),
-            "secondary_link" : some_def(link_conf.update_entry.secondary_link),
+        if ( link_conf.update_entry ) {
+            this.update_entry_link = {
+                "link" : some_def(link_conf.update_entry.link),
+                "secondary_link" : some_def(link_conf.update_entry.secondary_link),
+            }
+            this.link_map.update_entry = this.update_entry_link
         }
-        this.link_map.update_entry = this.update_entry_link
+        //
+        if ( link_conf.delete_entry ) {
+            this.delete_entry_link = {
+                "link" : some_def(link_conf.delete_entry.link),
+                "secondary_link" : some_def(link_conf.delete_entry.secondary_link),
+            }
+            this.link_map.delete_entry = this.delete_entry_link
+        }
+        //
+        if ( link_conf.publish_entry ) {
+            this.publish_entry_link = {
+                "link" : some_def(link_conf.publish_entry.link),
+                "secondary_link" : some_def(link_conf.publish_entry.secondary_link),
+            }
+            this.link_map.publish_entry = this.publish_entry_link
+        }
+        //
+        if ( link_conf.unpublish_entry ) {
+            this.unpublish_entry_link = {
+                "link" : some_def(link_conf.unpublish_entry.link),
+                "secondary_link" : some_def(link_conf.unpublish_entry.secondary_link),
+            }
+            this.link_map.unpublish_entry = this.unpublish_entry_link
+        }
 
-        this.delete_entry_link = {
-            "link" : some_def(link_conf.delete_entry.link),
-            "secondary_link" : some_def(link_conf.delete_entry.secondary_link),
+        if ( link_conf.get_user ) {
+            this.get_user_ready_link = {
+                "link" : some_def(link_conf.get_user.link),
+                "secondary_link" : some_def(link_conf.get_user.secondary_link),
+            }
+            this.link_map.get_user = this.get_user_ready_link
         }
-        this.link_map.delete_entry = this.delete_entry_link
-
-        this.publish_entry_link = {
-            "link" : some_def(link_conf.publish_entry.link),
-            "secondary_link" : some_def(link_conf.publish_entry.secondary_link),
-        }
-        this.link_map.publish_entry = this.publish_entry_link
-
-        this.unpublish_entry_link = {
-            "link" : some_def(link_conf.unpublish_entry.link),
-            "secondary_link" : some_def(link_conf.unpublish_entry.secondary_link),
-        }
-        this.link_map.unpublish_entry = this.unpublish_entry_link
-
-        this.get_user_ready_link = {
-            "link" : some_def(link_conf.get_user.link),
-            "secondary_link" : some_def(link_conf.get_user.secondary_link),
-        }
-        this.link_map.get_user = this.get_user_ready_link
         //
     }
 
@@ -4067,19 +4606,23 @@ let g_proxy = new CTProxy()
 
 
 
-async function session_startup_process() {
-	responding_alive()
-}
-
-
 /**
  * secondary links are being constructed for an uploader by a publisher that gives permission for the upload.
  * The secondary transition is planted at the backend, and if a front end has its token, the upload action can take place.
  */
 
-window.onload = (ev) => {  // loaded after the frame page loads
+let last_load_op = (ev) => {  // loaded after the frame page loads
+
+    setup_window_crypto()
+
+    install_frame_page_response()
+
 	g_proxy.set_links({
 			"get_entry" : false,
+            "new_entry" : {
+				"link" : "lite-upload-preparation",    // This turns out to be the transition object
+                "secondary_link" : "ext-email"
+            },
 			"delete_entry" : {
 				"link" : "lite-upload-preparation",    // This turns out to be the transition object
                 "secondary_link" : "ext-email"
@@ -4105,7 +4648,7 @@ window.onload = (ev) => {  // loaded after the frame page loads
 </script>
 <script>
 
-// https://github.com/omgovich/colord
+// 
 
 //let all_windows = {}
 
@@ -4902,6 +5445,7 @@ post_submit
             }
             this.method = method
             this.jsonrpc = '2.0'
+            this.authorizer = {} // this is specifically for the copious-transition-app stack
         }
     }
 
@@ -5230,8 +5774,48 @@ class WsSocketController {
 
 }
 
-g_ws_controller = new WsSocketController(ws_url)
+// g_ws_controller = new WsSocketController(ws_url)
 
+
+</script>
+<script>
+
+
+
+post_handshake_application_setup = async () => {
+    if ( await frame_request_session() ) {      // true if in session, false otherwise (can check later)
+        let prefs = await frame_request_public_info()
+        if ( prefs ) {
+            injest_personalization(prefs)
+            return
+        }
+    }
+    // view is absent public info
+}
+
+
+app_visualize_personalization = (pub_identity,preferences) => {
+/*
+{
+    "backup_file": "lovely_timeout",
+    "prefs_id_object": {
+        "id": "1!uAVUSIA!zMrkd8B4_gTWJHYwblNqq30wjvc4MmsOBIM_L4sYxBs",
+        "screen_name": "sheep_dog",
+        "url": "http://sheep_dog.for-humans.net/",
+        "icon_url": "http://localhost/people/sheep_dog//likeness.jpg"
+    }
+}
+*/
+
+    set_global_id_vars(preferences)
+
+    console.log("show or hide name and get the application going with a chat registration")
+}
+
+undetermined_personalization = () => {}
+
+app_initiate_session_linked_app = (pub_id) => {
+}
 
 </script>
 <script>
@@ -5243,6 +5827,8 @@ g_ws_controller = new WsSocketController(ws_url)
         setup_edit_response()
         setup_select_all_ops_dialog()
         setup_checkbox_pattern_tracking()
+        //
+        last_load_op()
     }
 
 
