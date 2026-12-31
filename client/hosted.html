@@ -779,6 +779,9 @@
     function set_global_id_vars(id_obj) {
         g_public_id = structuredClone(id_obj)
         g_public_id.activity = session_activity[g_public_id.activity]
+
+        window._current_user_account.name = g_public_id.name_as_uri
+        window._current_user_account.password = "gibberish"
     }
     //
 
@@ -1466,9 +1469,9 @@ Retrieved 2026-09-09, License - CC BY-SA 4.0
     }
 
     let date = new Date()
-
     //
-    let mail_proto = {  "id" : 1,
+    let mail_proto = {  
+                        "id" : 1,
                         "sender" : "richard@myhost.local", 
                         "category" : "",
                         "subject" : "", 
@@ -1482,6 +1485,16 @@ Retrieved 2026-09-09, License - CC BY-SA 4.0
 
     let contact_proto = { "id" : 1, "email" : "", "name" : "", "date" : date.toLocaleString(), "timestamp" : date.getTime(),
                         "text" : "", "_count_edits" : 0, "_saved_updates" : []  }
+
+
+
+    window.set_mail_proto_fields = (obj) => {
+        for ( let fld in mail_proto ) {
+            if ( obj[fld] !== undefined ) {
+                mail_proto[fld] = obj[fld]
+            }
+        }
+    }
 
     //
     // testing
@@ -1813,7 +1826,7 @@ Retrieved 2026-09-09, License - CC BY-SA 4.0
     }
 
 
-    function get_message_from_store(mtype,msg_id) {
+    function get_message_from_store(mtype,msg_id) {CHAT
         let mail_store = store_of_mail_manager(mtype)
         //
         if ( mail_store ) {
@@ -3970,9 +3983,11 @@ function get_secondary_transition_endpoint(endpoint) {
     }
     if ( human_url[human_url.length-1] === '/' ) {
         human_url = human_url.substring(0,human_url.lastIndexOf('/'))
-    }    let url = `${location.protocol}//${human_url}/${g_uploader_path}/transition/${endpoint}`
+    }
+    let url = `https://${human_url}/${g_uploader_path}/secondary/transition`
     return url
 }
+
 
 function get_secondary_transition_uploader_endpoint(endpoint) {
     let human_url = human_page_public_identity("url")   // say ....
@@ -3982,7 +3997,8 @@ function get_secondary_transition_uploader_endpoint(endpoint) {
     }
     if ( human_url[human_url.length-1] === '/' ) {
         human_url = human_url.substring(0,human_url.lastIndexOf('/'))
-    }    let url = `${location.protocol}//${human_url}/${g_uploader_path}/transition/${endpoint}`
+    }
+    let url = `https://${human_url}/${g_uploader_path}/secondary/transition`
     return url
 }
 
@@ -4105,6 +4121,23 @@ hosted_page_application_handlers = async (category,action,relationship,params) =
             switch( action ) {
                 case HUMAN_PAGE_USAGE_INITIALIZATION : {
                     set_global_id_vars(params?.session_parameters)
+                    //
+                    let name_as_uri = await human_page_public_identity("name_as_uri")
+                    let date = new Date()
+                    let proto_values = {
+                        "sender" : name_as_uri,  // the original creator of the chat room and admin..
+                        "recipient" : "",
+                        "hash_id" : false,
+                        "category" : "",
+                        "cc" : "", "bcc" : "",
+                        "date" : date.toLocaleString(), 
+                        "timestamp" : date.getTime(),
+                        "text" : "",
+                    }
+                    //
+                    set_mail_proto_fields(proto_values)
+                    //
+                    break
                 }
             }
             break
@@ -4258,7 +4291,7 @@ async function send_publication_command(command,object_data_meta,link_meta) {
     //
     let primary_response = await promise_handling("post-response")
     if ( primary_response.OK == "true" ) {
-        return true
+        return primary_response
     } 
     return false
 }
@@ -4277,12 +4310,13 @@ async function send_email_operation(command,mail_com_object,link_meta) {
         //
         let data_hash = await do_hash(JSON.stringify(mail_com_object)) // going to need to hash the mail com object
         let upload_keys = primary_response.elements  // should be produced by publication handling
-        let postable = Object.assign(com_obj,{
-            "token" : primary_response.token,		// primary action token (key to secondary)
-            "sign" : upload_keys.sign,
+        let postable = {
+            "token" : primary_response.transition.token,		// primary action token (key to secondary)
+            "signature" : upload_keys.sign,
             "hash" : data_hash,
-            "mail_command" : mail_com_object
-        })
+            "mail_command" : mail_com_object,
+            "elements" : primary_response.elements
+        }
         //
         let link = get_secondary_transition_uploader_endpoint(link_meta.secondary_link)
         //
@@ -4620,19 +4654,19 @@ let last_load_op = (ev) => {  // loaded after the frame page loads
 	g_proxy.set_links({
 			"get_entry" : false,
             "new_entry" : {
-				"link" : "lite-upload-preparation",    // This turns out to be the transition object
+				"link" : "lite-uploader-preparation",    // This turns out to be the transition object
                 "secondary_link" : "ext-email"
             },
 			"delete_entry" : {
-				"link" : "lite-upload-preparation",    // This turns out to be the transition object
+				"link" : "lite-uploader-preparation",    // This turns out to be the transition object
                 "secondary_link" : "ext-email"
 			},
 			"publish_entry" : {
-				"link" : "lite-upload-preparation",    // This turns out to be the transition object
+				"link" : "lite-uploader-preparation",    // This turns out to be the transition object
                 "secondary_link" : "ext-email"
 			},
 			"unpublish_entry" : {
-				"link" : "lite-upload-preparation",    // This turns out to be the transition object
+				"link" : "lite-uploader-preparation",    // This turns out to be the transition object
                 "secondary_link" : "ext-email"
 			},
 			"get_user" : false
